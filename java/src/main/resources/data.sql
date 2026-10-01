@@ -1,0 +1,13 @@
+INSERT INTO menu VALUES (1, 'Masala Dosa', 'South Indian', 120);
+INSERT INTO menu VALUES (2, 'Paneer Butter Masala', 'North Indian', 260);
+INSERT INTO menu VALUES (3, 'Veg Biryani', 'Rice', 220);
+INSERT INTO menu VALUES (4, 'Chicken Biryani', 'Rice', 300);
+INSERT INTO menu VALUES (5, 'Idli Sambar', 'South Indian', 80);
+INSERT INTO menu VALUES (6, 'Chole Bhature', 'North Indian', 150);
+INSERT INTO menu VALUES (7, 'Gulab Jamun', 'Dessert', 90);
+INSERT INTO menu VALUES (8, 'Masala Chai', 'Drinks', 40);
+INSERT INTO customers VALUES (1, 'Priya');
+INSERT INTO customers VALUES (2, 'Arjun');
+INSERT INTO customers VALUES (3, 'Meena');
+INSERT INTO delivery_slots VALUES (1, '7:00-7:30 pm', 5);
+INSERT INTO delivery_slots VALUES (2, '7:30-8:00 pm', 1);
