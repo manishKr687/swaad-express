@@ -9,6 +9,7 @@ from pydantic import BaseModel
 
 from app import cart as cart_mod
 from app.db import new_database
+from app.delivery import slot_status
 from app.menu import list_menu
 
 app = FastAPI(title="Swaad Express")
@@ -34,3 +35,8 @@ def post_item(customer_id: int, body: AddItem):
 @app.get("/cart/{customer_id}/total")
 def get_total(customer_id: int):
     return {"total": cart_mod.cart_total(cart_mod.get_cart(customer_id))}
+
+
+@app.get("/delivery/slots/{slot_id}")
+def get_slot(slot_id: int):
+    return slot_status(db, slot_id)
