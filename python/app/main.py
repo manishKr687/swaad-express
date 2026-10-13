@@ -8,6 +8,7 @@ from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 
 from app import cart as cart_mod
+from app.checkout import checkout
 from app.db import new_database
 from app.delivery import slot_status
 from app.menu import list_menu
@@ -19,6 +20,13 @@ db = new_database()
 class AddItem(BaseModel):
     menu_id: int
     qty: int = 1
+
+
+class CheckoutRequest(BaseModel):
+    coupon_code: str | None = None
+    upi_id: str
+    slot_id: int | None = None
+    notes: str | None = None
 
 
 @app.get("/menu")
@@ -35,6 +43,11 @@ def post_item(customer_id: int, body: AddItem):
 @app.get("/cart/{customer_id}/total")
 def get_total(customer_id: int):
     return {"total": cart_mod.cart_total(cart_mod.get_cart(customer_id))}
+
+
+@app.post("/checkout/{customer_id}")
+def post_checkout(customer_id: int, body: CheckoutRequest):
+    return checkout(db, customer_id, body.coupon_code, body.upi_id, body.slot_id, body.notes)
 
 
 @app.get("/delivery/slots/{slot_id}")
