@@ -7,5 +7,5 @@ def apply_coupon(order_total, code):
     if code not in COUPONS:
         return order_total
     if order_total > 500:
-        return order_total * (1 - COUPONS[code])
+        return round(order_total * (1 - COUPONS[code]), 2)
     return order_total
