@@ -12,6 +12,7 @@ from app.checkout import checkout
 from app.db import new_database
 from app.delivery import slot_status
 from app.menu import list_menu
+from app.orders import order_history
 
 app = FastAPI(title="Swaad Express")
 db = new_database()
@@ -48,6 +49,11 @@ def get_total(customer_id: int):
 @app.post("/checkout/{customer_id}")
 def post_checkout(customer_id: int, body: CheckoutRequest):
     return checkout(db, customer_id, body.coupon_code, body.upi_id, body.slot_id, body.notes)
+
+
+@app.get("/orders/{customer_id}")
+def get_orders(customer_id: int):
+    return order_history(db, customer_id)
 
 
 @app.get("/delivery/slots/{slot_id}")
