@@ -11,7 +11,7 @@ from app import cart as cart_mod
 from app.checkout import checkout
 from app.db import new_database
 from app.delivery import slot_status
-from app.menu import list_menu
+from app.menu import list_menu, search_menu
 from app.orders import order_history
 
 app = FastAPI(title="Swaad Express")
@@ -33,6 +33,11 @@ class CheckoutRequest(BaseModel):
 @app.get("/menu")
 def get_menu():
     return list_menu(db)
+
+
+@app.get("/menu/search")
+def get_search(q: str):
+    return search_menu(db, q)
 
 
 @app.post("/cart/{customer_id}/items")

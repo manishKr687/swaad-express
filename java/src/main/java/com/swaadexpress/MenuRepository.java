@@ -19,6 +19,11 @@ public class MenuRepository {
         return jdbc.queryForList("SELECT id, name, category, price FROM menu ORDER BY id");
     }
 
+    public List<Map<String, Object>> search(String text) {
+        String sql = "SELECT id, name, category, price FROM menu WHERE name LIKE '%" + text + "%'";
+        return jdbc.queryForList(sql);
+    }
+
     public Integer priceOf(int menuId) {
         return jdbc.queryForObject("SELECT price FROM menu WHERE id = ?", Integer.class, menuId);
     }
