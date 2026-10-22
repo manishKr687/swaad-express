@@ -13,6 +13,7 @@ from app.db import new_database
 from app.delivery import slot_status
 from app.menu import list_menu, search_menu
 from app.orders import order_history
+from app.reviews import add_review, reviews_page
 
 app = FastAPI(title="Swaad Express")
 db = new_database()
@@ -28,6 +29,11 @@ class CheckoutRequest(BaseModel):
     upi_id: str
     slot_id: int | None = None
     notes: str | None = None
+
+
+class Review(BaseModel):
+    author: str
+    text: str
 
 
 @app.get("/menu")
@@ -64,3 +70,14 @@ def get_orders(customer_id: int):
 @app.get("/delivery/slots/{slot_id}")
 def get_slot(slot_id: int):
     return slot_status(db, slot_id)
+
+
+@app.post("/menu/{menu_id}/reviews")
+def post_review(menu_id: int, body: Review):
+    add_review(db, menu_id, body.author, body.text)
+    return {"ok": True}
+
+
+@app.get("/menu/{menu_id}/reviews", response_class=HTMLResponse)
+def get_reviews(menu_id: int):
+    return reviews_page(db, menu_id)
