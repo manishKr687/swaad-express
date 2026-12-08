@@ -1,4 +1,5 @@
 """Tests that came with the app."""
+
 from fastapi.testclient import TestClient
 
 from app.coupon import apply_coupon
@@ -14,7 +15,9 @@ def test_menu_has_items():
 
 
 def test_search_finds_biryani():
-    names = [d["name"] for d in client.get("/menu/search", params={"q": "Biryani"}).json()]
+    names = [
+        d["name"] for d in client.get("/menu/search", params={"q": "Biryani"}).json()
+    ]
     assert names == ["Veg Biryani", "Chicken Biryani"]
 
 
@@ -29,6 +32,8 @@ def test_coupon_works():
 
 def test_checkout_happy_path():
     client.post("/cart/1/items", json={"menu_id": 4, "qty": 2})
-    body = client.post("/checkout/1", json={"upi_id": "priya@okbank", "coupon_code": "SWAAD10"}).json()
+    body = client.post(
+        "/checkout/1", json={"upi_id": "priya@okbank", "coupon_code": "SWAAD10"}
+    ).json()
     assert body["ok"] is True
     assert body["coupon"] == "SWAAD10"

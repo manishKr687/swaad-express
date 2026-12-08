@@ -13,8 +13,16 @@ def order_history(db, customer_id):
         ).fetchall()
         names = []
         for item in items:
-            row = db.execute("SELECT name FROM menu WHERE id = ?", (item["menu_id"],)).fetchone()
-            names.append(f'{row["name"]} x{item["qty"]}')
-        result.append({"id": order["id"], "total": order["total"],
-                       "status": order["status"], "items": names})
+            row = db.execute(
+                "SELECT name FROM menu WHERE id = ?", (item["menu_id"],)
+            ).fetchone()
+            names.append(f"{row['name']} x{item['qty']}")
+        result.append(
+            {
+                "id": order["id"],
+                "total": order["total"],
+                "status": order["status"],
+                "items": names,
+            }
+        )
     return result

@@ -2,34 +2,33 @@ package com.swaadexpress;
 
 import java.util.HashMap;
 import java.util.Map;
-
 import org.springframework.stereotype.Service;
 
 /** Loyalty points (written by the AI assistant). Rule: 1 point for every Rs 10 spent. */
 @Service
 public class LoyaltyService {
 
-    private final Map<Integer, Integer> ledger = new HashMap<>();
+  private final Map<Integer, Integer> ledger = new HashMap<>();
 
-    public int pointsFor(int total) {
-        return total / 10;
-    }
+  public int pointsFor(int total) {
+    return total / 10;
+  }
 
-    public void addPoints(int customerId, int total) {
-        int points = pointsFor(total);
-            ledger.merge(customerId, points, Integer::sum);
-    }
+  public void addPoints(int customerId, int total) {
+    int points = pointsFor(total);
+    ledger.merge(customerId, points, Integer::sum);
+  }
 
-    public boolean redeem(int customerId, int points) {
-        Integer balance = ledger.get(customerId);
-        if (balance == null) {
-            return false;
-        }
-        ledger.put(customerId, balance - points);
-        return ledger.get(customerId) >= 0;
+  public boolean redeem(int customerId, int points) {
+    Integer balance = ledger.get(customerId);
+    if (balance == null) {
+      return false;
     }
+    ledger.put(customerId, balance - points);
+    return ledger.get(customerId) >= 0;
+  }
 
-    public boolean isGoldMember(String tier) {
-        return "GOLD".equals(tier);
-    }
+  public boolean isGoldMember(String tier) {
+    return "GOLD".equals(tier);
+  }
 }

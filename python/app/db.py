@@ -1,4 +1,5 @@
 """Database setup for Swaad Express (SQLite, standard library only)."""
+
 import sqlite3
 
 MENU = [

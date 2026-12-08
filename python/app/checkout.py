@@ -1,20 +1,21 @@
 """Checkout: turns a cart into a paid order."""
+
 from app.cart import cart_total, get_cart
 from app.config import TAX_RATE
 from app.coupon import apply_coupon
 from app.delivery import book_slot
 from app.payment import pay
 
-MAX_ORDER_TOTAL = 25000      # rupees; bigger orders go through the restaurant
-SMALL_ORDER_TOTAL = 99       # rupees; below this we warn the customer
+MAX_ORDER_TOTAL = 25000  # rupees; bigger orders go through the restaurant
+SMALL_ORDER_TOTAL = 99  # rupees; below this we warn the customer
 MAX_ITEMS = 30
 LARGE_ORDER_ITEMS = 20
 MAX_NOTES_LENGTH = 200
 SMALL_ORDER_ITEMS = 3
 MEDIUM_ORDER_ITEMS = 10
-ETA_SMALL_ORDER = 30         # minutes, up to 3 items
-ETA_MEDIUM_ORDER = 40        # minutes, up to 10 items
-ETA_LARGE_ORDER = 55         # minutes, more than 10 items
+ETA_SMALL_ORDER = 30  # minutes, up to 3 items
+ETA_MEDIUM_ORDER = 40  # minutes, up to 10 items
+ETA_LARGE_ORDER = 55  # minutes, more than 10 items
 
 
 def checkout(db, customer_id, coupon_code, upi_id, slot_id, notes=None):
@@ -41,10 +42,17 @@ def checkout(db, customer_id, coupon_code, upi_id, slot_id, notes=None):
         return failed(result, [payment["reason"]])
 
     order_id = save_order(db, customer_id, total, cart)
-    result.update(ok=True, order_id=order_id, subtotal=subtotal, tax=tax, total=total,
-                  payment_ref=payment["reference"],
-                  eta_minutes=None if slot_id is not None else estimate_minutes(count),
-                  notes=notes, warnings=warnings)
+    result.update(
+        ok=True,
+        order_id=order_id,
+        subtotal=subtotal,
+        tax=tax,
+        total=total,
+        payment_ref=payment["reference"],
+        eta_minutes=None if slot_id is not None else estimate_minutes(count),
+        notes=notes,
+        warnings=warnings,
+    )
     cart["items"] = []
     return result
 

@@ -1,4 +1,5 @@
 """Shopping carts, kept in memory. Rule: an empty cart pays no delivery fee."""
+
 from app.config import DELIVERY_FEE
 
 CARTS = {}

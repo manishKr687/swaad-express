@@ -3,6 +3,7 @@
 Run:  uvicorn app.main:app --reload
 Docs: http://127.0.0.1:8000/docs
 """
+
 from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
@@ -59,7 +60,9 @@ def get_total(customer_id: int):
 
 @app.post("/checkout/{customer_id}")
 def post_checkout(customer_id: int, body: CheckoutRequest):
-    return checkout(db, customer_id, body.coupon_code, body.upi_id, body.slot_id, body.notes)
+    return checkout(
+        db, customer_id, body.coupon_code, body.upi_id, body.slot_id, body.notes
+    )
 
 
 @app.get("/orders/{customer_id}")
