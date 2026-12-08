@@ -1,0 +1,40 @@
+# Checks that run on every commit, only on the files being committed.
+repos:
+  - repo: local
+    hooks:
+      - id: ruff-lint
+        name: ruff (Python lint)
+        entry: ruff check
+        language: system
+        types: [python]
+        exclude: ^rules/
+      - id: ruff-format
+        name: ruff format (Python layout)
+        entry: ruff format --check
+        language: system
+        types: [python]
+        exclude: ^rules/
+      - id: mypy
+        name: mypy (Python empty values)
+        entry: sh -c 'cd python && mypy app --check-untyped-defs'
+        language: system
+        types: [python]
+        pass_filenames: false
+      - id: semgrep
+        name: semgrep (team rules)
+        entry: semgrep --metrics=off --disable-version-check --quiet --error --config rules/swaad-rules.yml
+        language: system
+        types_or: [python, java]
+        exclude: ^rules/
+      - id: java-format
+        name: google-java-format (Java layout)
+        entry: tools/java-format-check.sh
+        language: system
+        types: [java]
+        exclude: ^rules/
+      - id: java-lint
+        name: PMD (Java lint)
+        entry: tools/java-lint.sh
+        language: system
+        types: [java]
+        exclude: ^rules/
