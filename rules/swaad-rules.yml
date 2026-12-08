@@ -1,0 +1,25 @@
+rules:
+  - id: sql-built-from-text
+    languages: [python]
+    severity: ERROR
+    message: >-
+      SQL built by joining text. Pass values with ? placeholders instead,
+      for example db.execute("... WHERE name LIKE ?", (pattern,)).
+    pattern-either:
+      - pattern: $DB.execute(f"...", ...)
+      - pattern: |
+          $Q = f"..."
+          ...
+          $DB.execute($Q, ...)
+  - id: sql-built-from-text-java
+    languages: [java]
+    severity: ERROR
+    message: >-
+      SQL built by joining text. Pass values as arguments with ? placeholders,
+      for example jdbc.queryForList("... WHERE name LIKE ?", pattern).
+    pattern-either:
+      - pattern: $JDBC.$METHOD("..." + $X + ..., ...)
+      - pattern: |
+          String $SQL = "..." + $X + ...;
+          ...
+          $JDBC.$METHOD($SQL, ...);
