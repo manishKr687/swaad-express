@@ -55,7 +55,10 @@ def post_item(customer_id: int, body: AddItem):
 
 @app.get("/cart/{customer_id}/total")
 def get_total(customer_id: int):
-    return {"total": cart_mod.cart_total(cart_mod.get_cart(customer_id))}
+    cart = cart_mod.get_cart(customer_id)
+    if cart is None:
+        return {"total": 0}
+    return {"total": cart_mod.cart_total(cart)}
 
 
 @app.post("/checkout/{customer_id}")

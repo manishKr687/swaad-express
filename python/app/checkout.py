@@ -19,8 +19,11 @@ ETA_LARGE_ORDER = 55  # minutes, more than 10 items
 
 
 def checkout(db, customer_id, coupon_code, upi_id, slot_id, notes=None):
-    result, warnings = {}, []
+    result: dict[str, object] = {}
+    warnings: list[str] = []
     cart = get_cart(customer_id)
+    if cart is None:
+        return failed(result, ["your cart is empty"])
 
     subtotal = apply_coupon_code(cart_total(cart), coupon_code, result, warnings)
     tax = round(subtotal * TAX_RATE, 2)
