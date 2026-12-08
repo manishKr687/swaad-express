@@ -1,7 +1,6 @@
 package com.swaadexpress;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 import org.springframework.stereotype.Service;
@@ -18,8 +17,7 @@ public class LoyaltyService {
 
     public void addPoints(int customerId, int total) {
         int points = pointsFor(total);
-        int bonus = 5;
-        ledger.merge(customerId, points, Integer::sum);
+            ledger.merge(customerId, points, Integer::sum);
     }
 
     public boolean redeem(int customerId, int points) {
@@ -27,14 +25,11 @@ public class LoyaltyService {
         if (balance == null) {
             return false;
         }
-        try {
-            ledger.put(customerId, balance - points);
-        } catch (Exception e) {
-        }
+        ledger.put(customerId, balance - points);
         return ledger.get(customerId) >= 0;
     }
 
     public boolean isGoldMember(String tier) {
-        return tier == "GOLD";
+        return "GOLD".equals(tier);
     }
 }
