@@ -41,4 +41,11 @@ public class OrderHistoryService {
     }
     return result;
   }
+
+  public List<Map<String, Object>> ordersByStatus(int customerId, String status) {
+    return jdbc.queryForList(
+        "SELECT id, total, status FROM orders WHERE customer_id = ? AND status = ?",
+        customerId,
+        status);
+  }
 }

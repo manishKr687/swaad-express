@@ -26,3 +26,11 @@ def order_history(db, customer_id):
             }
         )
     return result
+
+
+def orders_by_status(db, customer_id, status):
+    rows = db.execute(
+        "SELECT id, total, status FROM orders WHERE customer_id = ? AND status = ?",
+        (customer_id, status),
+    ).fetchall()
+    return [dict(r) for r in rows]
