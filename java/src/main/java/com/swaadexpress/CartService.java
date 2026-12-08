@@ -3,6 +3,7 @@ package com.swaadexpress;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.stereotype.Service;
 
@@ -18,8 +19,8 @@ public class CartService {
 
   private final Map<Integer, Cart> carts = new ConcurrentHashMap<>();
 
-  public Cart getCart(int customerId) {
-    return carts.get(customerId);
+  public Optional<Cart> getCart(int customerId) {
+    return Optional.ofNullable(carts.get(customerId));
   }
 
   public Cart addItem(int customerId, int menuId, int price, int qty) {

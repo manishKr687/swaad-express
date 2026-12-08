@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.stereotype.Service;
@@ -45,7 +46,11 @@ public class CheckoutService {
       int customerId, String couponCode, String upiId, Integer slotId, String notes) {
     Map<String, Object> result = new LinkedHashMap<>();
     List<String> warnings = new ArrayList<>();
-    CartService.Cart cart = carts.getCart(customerId);
+    Optional<CartService.Cart> maybeCart = carts.getCart(customerId);
+    if (maybeCart.isEmpty()) {
+      return failed(result, List.of("your cart is empty"), null);
+    }
+    CartService.Cart cart = maybeCart.get();
 
     double subtotal = applyCouponCode(carts.cartTotal(cart), couponCode, result, warnings);
     double tax = round2(subtotal * AppConfig.TAX_RATE);

@@ -60,7 +60,7 @@ public class ApiController {
 
   @GetMapping("/cart/{customerId}/total")
   public Map<String, Object> total(@PathVariable("customerId") int customerId) {
-    return Map.of("total", carts.cartTotal(carts.getCart(customerId)));
+    return Map.of("total", carts.getCart(customerId).map(carts::cartTotal).orElse(0));
   }
 
   @PostMapping("/checkout/{customerId}")
