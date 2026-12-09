@@ -1,0 +1,109 @@
+# Runs on every pull request and every push to main.
+# With branch protection, a pull request can only be merged when these checks pass.
+name: checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  python:
+    name: Python checks
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: python
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt ruff mypy pytest-cov
+      - name: Lint (ruff)
+        run: ruff check app tests
+      - name: Layout (ruff format)
+        run: ruff format --check app tests
+      - name: Empty values (mypy)
+        run: mypy app --check-untyped-defs
+      - name: Tests with coverage
+        run: pytest --cov=app --cov-report=xml:coverage.xml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: python-coverage
+          path: python/coverage.xml
+
+  java:
+    name: Java checks
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: java
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Build, test, layout (google-java-format), lint (PMD), coverage
+        run: mvn -B verify
+      - uses: actions/upload-artifact@v4
+        with:
+          name: java-build
+          path: |
+            java/target/classes
+            java/target/site/jacoco/jacoco.xml
+
+  team-rules:
+    name: Team rules (Semgrep)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install semgrep
+      - name: Test the rules
+        run: semgrep --test rules --metrics=off
+      - name: New findings fail a pull request
+        if: github.event_name == 'pull_request'
+        run: >-
+          semgrep scan --metrics=off --error --config rules/swaad-rules.yml
+          --baseline-commit ${{ github.event.pull_request.base.sha }} python java/src
+      - name: Report all findings on main
+        if: github.event_name != 'pull_request'
+        run: semgrep scan --metrics=off --config rules/swaad-rules.yml python java/src
+
+  sonarqube:
+    name: SonarQube Cloud
+    needs: [python, java]
+    runs-on: ubuntu-latest
+    # Secretless analysis: GitHub vouches for this workflow (OIDC), so no SONAR_TOKEN secret is stored.
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: python-coverage
+          path: python
+      - uses: actions/download-artifact@v4
+        with:
+          name: java-build
+          path: java/target
+      - uses: SonarSource/sonarqube-auth-action@v1
+        id: auth
+      - name: Scan and wait for the quality gate
+        uses: SonarSource/sonarqube-scan-action@v8
+        with:
+          args: >
+            -Dsonar.organization=${{ steps.auth.outputs.organization }}
+            -Dsonar.projectKey=${{ steps.auth.outputs.project-key }}
+            -Dsonar.qualitygate.wait=true
