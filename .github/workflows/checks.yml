@@ -49,11 +49,15 @@ jobs:
           cache: maven
       - name: Build, test, layout (google-java-format), lint (PMD), coverage
         run: mvn -B verify
+      - name: Copy libraries for SonarQube's Java analysis
+        run: mvn -B -q dependency:copy-dependencies -DincludeScope=test -DoutputDirectory=target/dependency
       - uses: actions/upload-artifact@v4
         with:
           name: java-build
           path: |
             java/target/classes
+            java/target/test-classes
+            java/target/dependency
             java/target/site/jacoco/jacoco.xml
 
   team-rules:
