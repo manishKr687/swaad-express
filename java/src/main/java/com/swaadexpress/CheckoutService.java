@@ -3,6 +3,7 @@ package com.swaadexpress;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -93,7 +94,7 @@ public class CheckoutService {
     if (couponCode == null) {
       return subtotal;
     }
-    String code = couponCode.trim().toUpperCase();
+    String code = couponCode.trim().toUpperCase(Locale.ROOT);
     if (code.isEmpty()) {
       warnings.add("empty coupon code");
       return subtotal;
