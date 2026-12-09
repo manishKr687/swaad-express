@@ -48,4 +48,19 @@ public class OrderHistoryService {
         customerId,
         status);
   }
+
+  /** Cancel a paid order that has not left the kitchen yet. */
+  public Map<String, Object> cancelOrder(int customerId, int orderId) {
+    List<Map<String, Object>> rows =
+        jdbc.queryForList("SELECT id, customer_id, status FROM orders WHERE id = ?", orderId);
+    if (rows.isEmpty() || ((Number) rows.get(0).get("CUSTOMER_ID")).intValue() != customerId) {
+      return Map.of("ok", false, "error", "order not found");
+    }
+    String status = (String) rows.get(0).get("STATUS");
+    if (!"PAID".equals(status)) {
+      return Map.of("ok", false, "error", "cannot cancel an order that is " + status);
+    }
+    jdbc.update("UPDATE orders SET status = 'CANCELLED' WHERE id = ?", orderId);
+    return Map.of("ok", true, "status", "CANCELLED");
+  }
 }

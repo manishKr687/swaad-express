@@ -34,3 +34,20 @@ def orders_by_status(db, customer_id, status):
         (customer_id, status),
     ).fetchall()
     return [dict(r) for r in rows]
+
+
+def cancel_order(db, customer_id, order_id):
+    """Cancel a paid order that has not left the kitchen yet."""
+    order = db.execute(
+        "SELECT id, customer_id, status FROM orders WHERE id = ?", (order_id,)
+    ).fetchone()
+    if order is None or order["customer_id"] != customer_id:
+        return {"ok": False, "error": "order not found"}
+    if order["status"] != "PAID":
+        return {
+            "ok": False,
+            "error": f"cannot cancel an order that is {order['status']}",
+        }
+    db.execute("UPDATE orders SET status = 'CANCELLED' WHERE id = ?", (order_id,))
+    db.commit()
+    return {"ok": True, "status": "CANCELLED"}

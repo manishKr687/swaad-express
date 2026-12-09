@@ -13,7 +13,7 @@ from app.checkout import checkout
 from app.db import new_database
 from app.delivery import slot_status
 from app.menu import list_menu, search_menu
-from app.orders import order_history
+from app.orders import cancel_order, order_history
 from app.reviews import add_review, reviews_page
 
 app = FastAPI(title="Swaad Express")
@@ -71,6 +71,11 @@ def post_checkout(customer_id: int, body: CheckoutRequest):
 @app.get("/orders/{customer_id}")
 def get_orders(customer_id: int):
     return order_history(db, customer_id)
+
+
+@app.post("/orders/{customer_id}/{order_id}/cancel")
+def post_cancel(customer_id: int, order_id: int):
+    return cancel_order(db, customer_id, order_id)
 
 
 @app.get("/delivery/slots/{slot_id}")
