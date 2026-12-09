@@ -80,6 +80,12 @@ public class ApiController {
     return delivery.slotStatus(slotId);
   }
 
+  @PostMapping("/orders/{customerId}/{orderId}/cancel")
+  public Map<String, Object> cancel(
+      @PathVariable("customerId") int customerId, @PathVariable("orderId") int orderId) {
+    return orders.cancelOrder(customerId, orderId);
+  }
+
   @PostMapping("/menu/{menuId}/reviews")
   public Map<String, Object> addReview(
       @PathVariable("menuId") int menuId, @RequestBody Review body) {
